@@ -49,26 +49,89 @@
             transform: scale(1.05);
             box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
         }
+
+        #loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #00ffff;
+            font-size: 18px;
+            z-index: 50;
+        }
+
+        #message {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+            color: #00ffff;
+            font-size: 20px;
+            font-weight: bold;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 20px 30px;
+            border-radius: 15px;
+            backdrop-filter: blur(15px);
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.2);
+            max-width: 90%;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from {
+                box-shadow: 0 0 30px rgba(0, 255, 255, 0.2);
+                border-color: rgba(0, 255, 255, 0.3);
+            }
+            to {
+                box-shadow: 0 0 40px rgba(0, 255, 255, 0.4);
+                border-color: rgba(0, 255, 255, 0.5);
+            }
+        }
     </style>
 </head>
 <body>
     <div id="container">
-        <div id="controls">
+        <div id="loading">Loading 3D Scene...</div>
+        <div id="controls" style="display: none;">
             <div>🎮 Controls</div>
             <button onclick="toggleAnimation()">Toggle Float</button>
             <button onclick="toggleLighting()">Toggle Lighting</button>
             <button onclick="resetCamera()">Reset View</button>
         </div>
+        <div id="message">
+            🤖 Mug Dispatch Confirmed! Thanks — my circuits are buzzing. Your mug will be shipped soon.
+        </div>
     </div>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script>
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.156.1/build/three.module.js"
+        }
+    }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+
         let scene, camera, renderer, mug, rimLight, ambientLight;
         let animationEnabled = true;
         let lightingEnabled = true;
         let mouseX = 0, mouseY = 0;
         
+        // Make functions global for button onclick
+        window.toggleAnimation = () => { animationEnabled = !animationEnabled; };
+        window.toggleLighting = () => { lightingEnabled = !lightingEnabled; };
+        window.resetCamera = () => { camera.position.set(0, 2, 8); camera.lookAt(0, 0, 0); };
+        
         function init() {
+            // Hide loading, show controls
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('controls').style.display = 'block';
+            
             // Scene setup
             scene = new THREE.Scene();
             scene.fog = new THREE.Fog(0x000011, 10, 50);
@@ -173,7 +236,6 @@
             context.font = 'bold 48px Arial, sans-serif';
             context.textAlign = 'center';
             context.textBaseline = 'middle';
-            context.letterSpacing = '4px';
             
             // Add glow effect
             context.shadowColor = '#00ffff';
@@ -302,21 +364,8 @@
             renderer.setSize(window.innerWidth, window.innerHeight);
         }
         
-        function toggleAnimation() {
-            animationEnabled = !animationEnabled;
-        }
-        
-        function toggleLighting() {
-            lightingEnabled = !lightingEnabled;
-        }
-        
-        function resetCamera() {
-            camera.position.set(0, 2, 8);
-            camera.lookAt(0, 0, 0);
-        }
-        
-        // Initialize the scene
-        init();
+        // Initialize the scene when the page loads
+        window.addEventListener('load', init);
     </script>
 </body>
 </html>
